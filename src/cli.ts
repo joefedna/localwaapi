@@ -65,7 +65,7 @@ async function connect(flags: { attach?: boolean; separate?: boolean }) {
       if (s.state === 'ready') {
         // npx runs from a temporary folder, so only then is the package name the lasting address.
         const self = __filename.includes('_npx') ? `npx -y ${pkg.name} mcp` : `"${process.execPath}" "${__filename}" mcp`;
-        console.log(`Connected${s.account?.name ? ` as ${visible(s.account.name)}` : ''}.\n\nAdd it to Claude Code:\n  claude mcp add whatsapp -- ${self}\n\nOther agents, as an MCP command:\n  ${self}`);
+        console.log(`Connected${s.account?.name ? ` as ${visible(s.account.name)}` : ''}.\n\nTo use it in an AI app, add a local MCP server with this command:\n  ${self}\n\nSteps for each app: https://github.com/joefedna/localwaapi#set-up`);
         return;
       }
     }

@@ -6,27 +6,105 @@ Agents can read chats and draft messages. **You approve each message before it i
 
 > **Your number can be banned.** This is an unofficial project, not affiliated with WhatsApp or Meta, and WhatsApp's terms do not permit this kind of automation. Do not use it for bulk messages or for people who do not know you.
 
+It works with any app that runs local MCP servers, including Claude, Codex, Gemini CLI, Cursor, VS Code, Cline, Goose, OpenCode and Zed.
+
+> **Not on npm yet.** Until the first release, [build it from source](#build-from-source) and use `node /path/to/localwaapi/dist/cli.cjs mcp` wherever this page says `npx -y localwaapi mcp`.
+
 ## Set up
 
-You need Google Chrome. Then choose one:
+You need Google Chrome and [Node.js](https://nodejs.org) 20 or later.
 
-**Claude Desktop:** download `localwaapi.mcpb` from the Releases page and open it. Click Install.
+### 1. Add it to your app
 
-**Claude Code** (needs [Node.js](https://nodejs.org) 20 or later):
+**With a command**
 
-```sh
-claude mcp add whatsapp -- npx -y localwaapi mcp
-```
+| App | Run |
+|---|---|
+| Claude Code | `claude mcp add whatsapp -- npx -y localwaapi mcp` |
+| Cline CLI | `cline mcp add whatsapp --yes -- npx -y localwaapi mcp` |
+| Codex | `codex mcp add whatsapp -- npx -y localwaapi mcp` |
+| Gemini CLI | `gemini mcp add whatsapp npx -- -y localwaapi mcp` |
+| OpenCode | `opencode mcp add whatsapp -- npx -y localwaapi mcp` |
+| VS Code | `code --add-mcp '{"name":"whatsapp","command":"npx","args":["-y","localwaapi","mcp"]}'` |
 
-**Any other MCP client** (needs Node.js 20 or later):
+**With a settings file**
+
+Most other apps read this:
 
 ```json
-{ "mcpServers": { "whatsapp": { "command": "npx", "args": ["-y", "localwaapi", "mcp"] } } }
+{
+  "mcpServers": {
+    "whatsapp": { "command": "npx", "args": ["-y", "localwaapi", "mcp"] }
+  }
+}
 ```
 
-Then tell your agent **"connect my WhatsApp"**. A Chrome window opens with a QR code. On your phone, open WhatsApp > Settings > Linked devices > Link a device, and scan it. You do this once. The window then minimizes; leave it open, because it is what keeps WhatsApp connected.
+| App | Where it goes |
+|---|---|
+| Claude Desktop | Settings > Developer > Edit Config |
+| Cline in an editor | MCP Servers > Configure > Configure MCP Servers |
+| Cursor | `~/.cursor/mcp.json` |
+| Devin Desktop (formerly Windsurf) | `~/.config/devin/mcp_config.json` |
+| Gemini CLI | `~/.gemini/settings.json` |
 
-Claude on the web and on phones cannot use this, because it runs only on your computer.
+These use their own format:
+
+<details>
+<summary>Goose: <code>~/.config/goose/config.yaml</code></summary>
+
+```yaml
+extensions:
+  whatsapp:
+    name: WhatsApp
+    type: stdio
+    cmd: npx
+    args: [-y, localwaapi, mcp]
+    enabled: true
+    timeout: 300
+```
+</details>
+
+<details>
+<summary>Zed: <code>settings.json</code></summary>
+
+```json
+{
+  "context_servers": {
+    "whatsapp": { "command": "npx", "args": ["-y", "localwaapi", "mcp"] }
+  }
+}
+```
+</details>
+
+For any other app, add a local (stdio) server with the command `npx` and the arguments `-y localwaapi mcp`.
+
+### 2. Sign in
+
+Tell your agent **"connect my WhatsApp"**. A Chrome window opens with a QR code. On your phone, open WhatsApp > Settings > Linked devices > Link a device, and scan it. You do this once. The window then minimizes; leave it open, because it is what keeps WhatsApp connected.
+
+AI apps on the web or on a phone cannot use this, because it runs only on your computer.
+
+## MCP tools
+
+| Tool | What it does | Inputs |
+|---|---|---|
+| `connect_whatsapp` | Opens the sign-in window, or reconnects | None |
+| `whatsapp_status` | Shows the connection and how many messages await approval | None |
+| `list_chats` | Lists chats, most recent first | `query`, `unread`, `limit` |
+| `read_messages` | Reads the latest messages in a chat, without marking them as read | **`chatId`**, `limit` |
+| `search_messages` | Searches all chats, or one | **`q`**, `chatId`, `limit` |
+| `find_contacts` | Finds contacts by name or number | **`query`**, `limit` |
+| `download_media` | Saves a photo, document or other media to your computer | **`messageId`** |
+| `send_message` | Asks to send text, a file or both, optionally as a reply | **`to`**, `text`, `file`, `quotedId` |
+| `get_send_status` | Shows whether a message was approved and sent | **`id`** |
+
+Inputs in bold are required. `send_message` also needs `text` or `file`.
+
+Things to try:
+
+- "What did I miss on WhatsApp today?"
+- "Find the address Priya sent me."
+- "Draft a reply to the last message from the school group."
 
 ## Approve messages
 
@@ -38,9 +116,20 @@ Files always need approval. To let texts to one chat skip it, run `localwa allow
 
 ```sh
 npm install -g localwaapi
-localwa connect
-localwa --help
 ```
+
+| Command | What it does |
+|---|---|
+| `localwa connect` | Opens WhatsApp and signs in |
+| `localwa status` | Shows the connection |
+| `localwa approve` | Reviews waiting messages in the terminal |
+| `localwa allow [number or chat id]` | Lets texts to a chat skip approval, or lists those chats |
+| `localwa disallow <number or chat id>` | Requires approval again |
+| `localwa webhook <url or off>` | Posts incoming messages to a URL |
+| `localwa token` | Prints the API address and token |
+| `localwa logs` | Shows the service log |
+| `localwa stop` | Stops the service |
+| `localwa mcp` | Runs the MCP server; your app starts this for you |
 
 ## Use the HTTP API
 
@@ -81,12 +170,15 @@ See [SECURITY.md](SECURITY.md) for what the approval step does and does not prot
 
 `localwa connect --attach` uses the WhatsApp Web tab in your everyday Chrome instead of its own window. You must switch on remote debugging at `chrome://inspect/#remote-debugging`, and allow the connection each time the service starts. While that setting is on, other programs can also ask to control Chrome, so refuse requests you did not start. Most people should not need this.
 
-## Develop
+## Build from source
 
 ```sh
+git clone https://github.com/joefedna/localwaapi.git
+cd localwaapi
 npm install --ignore-scripts   # skips an unneeded Chrome download
-npm run build && npm test && npm run typecheck
-npm run extension              # makes dist/localwaapi.mcpb
+npm run build                  # makes dist/cli.cjs
+npm test && npm run typecheck
+npm run extension              # makes dist/localwaapi.mcpb, a one-click extension for Claude Desktop
 ```
 
 Built on [whatsapp-web.js](https://github.com/wwebjs/whatsapp-web.js). MIT licensed.
