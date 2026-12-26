@@ -8,8 +8,6 @@ Agents can read chats and draft messages. **You approve each message before it i
 
 It works with any app that runs local MCP servers, including Claude, Codex, Gemini CLI, Cursor, VS Code, Cline, Goose, OpenCode and Zed.
 
-> **Not on npm yet.** Until the first release, [build it from source](#build-from-source) and use `node /path/to/localwaapi/dist/cli.cjs mcp` wherever this page says `npx -y localwaapi mcp`.
-
 ## Set up
 
 You need Google Chrome and [Node.js](https://nodejs.org) 20 or later.
