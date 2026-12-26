@@ -1,0 +1,12 @@
+{
+  // Deploys the built site (out/) to the Cloudflare Worker that serves localwaapi.fedna.dev.
+  "name": "localwaapi",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [{ "pattern": "localwaapi.fedna.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
