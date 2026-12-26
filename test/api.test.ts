@@ -59,6 +59,15 @@ test('allowed chats skip approval for text but not files', async () => {
   assert.equal((await send({ file })).body.status, 'pending');
 });
 
+test('automatic sending skips approval for text to any chat but not for files', async () => {
+  assert.equal((await send({ text: 'hi' })).body.status, 'pending');
+  updateConfig((c) => { c.autoSend = true; });
+  assert.equal((await send({ text: 'hi' })).body.status, 'sent');
+  const file = path.join(t.dir, 'a.txt');
+  fs.writeFileSync(file, 'x');
+  assert.equal((await send({ file })).body.status, 'pending');
+});
+
 test('the approved file is the file that is sent, and the copy is removed', async () => {
   const file = path.join(t.dir, 'a.txt');
   fs.writeFileSync(file, 'original');

@@ -94,8 +94,9 @@ export class Outbox {
     this.save();
     this.onChange();
 
-    // Files always need approval: an allowed chat must not become a way to copy files off the computer.
-    if (!item.file && loadConfig().allow.some((a) => a.id === to.id)) return this.approve(item.id);
+    // Files always need approval: skipping it must not become a way to copy files off the computer.
+    const config = loadConfig();
+    if (!item.file && (config.autoSend === true || config.allow.some((a) => a.id === to.id))) return this.approve(item.id);
     return item;
   }
 

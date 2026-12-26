@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tgz
 .DS_Store
+site/.next/
+site/out/
+site/next-env.d.ts

@@ -2,7 +2,7 @@
 
 A WhatsApp API and MCP server for your own number. It runs on your computer and works through your own Chrome, so there is no cloud service and no WhatsApp Business account.
 
-Agents can read chats and draft messages. **You approve each message before it is sent**, unless you allow a chat to skip that.
+Agents can read chats and draft messages. **You approve each message before it is sent**, unless you allow a chat to skip that or turn on automatic sending.
 
 > **Your number can be banned.** This is an unofficial project, not affiliated with WhatsApp or Meta, and WhatsApp's terms do not permit this kind of automation. Do not use it for bulk messages or for people who do not know you.
 
@@ -108,7 +108,7 @@ Things to try:
 
 When an agent wants to send something, you see the full message and choose **Send** or **Don't send**. This appears in your agent's app if it supports MCP prompts, and otherwise in a small Chrome window.
 
-Files always need approval. To let texts to one chat skip it, run `localwa allow +15551234567`. At most 30 messages are sent per hour; change `hourlyLimit` in `~/.localwaapi/config.json`.
+Files always need approval. To let texts to one chat skip it, run `localwa allow +15551234567`. To let agents send every text without asking, run `localwa autosend on`; `localwa autosend off` brings approval back. With automatic sending on, a wrong or manipulated agent can message any of your contacts, so leave it off unless you trust the agent and what it reads. At most 30 messages are sent per hour; change `hourlyLimit` in `~/.localwaapi/config.json`.
 
 ## Use the command line
 
@@ -123,6 +123,7 @@ npm install -g localwaapi
 | `localwa approve` | Reviews waiting messages in the terminal |
 | `localwa allow [number or chat id]` | Lets texts to a chat skip approval, or lists those chats |
 | `localwa disallow <number or chat id>` | Requires approval again |
+| `localwa autosend [on\|off]` | Sends every text without asking, or asks again; no value shows the setting |
 | `localwa webhook <url or off>` | Posts incoming messages to a URL |
 | `localwa token` | Prints the API address and token |
 | `localwa logs` | Shows the service log |

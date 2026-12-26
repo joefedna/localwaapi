@@ -14,6 +14,8 @@ export interface Config {
   adminToken: string;
   /** Chat ids that text messages may be sent to without approval. */
   allow: { id: string; name: string }[];
+  /** Send text messages to any chat without approval. Off unless the user turns it on. */
+  autoSend: boolean;
   /** Most messages sent in any rolling hour. */
   hourlyLimit: number;
   webhook: { url: string; secret: string } | null;
@@ -44,6 +46,7 @@ export function loadConfig(): Config {
     agentToken: randomBytes(32).toString('hex'),
     adminToken: randomBytes(32).toString('hex'),
     allow: [],
+    autoSend: false,
     hourlyLimit: 30,
     webhook: null,
     ...saved,

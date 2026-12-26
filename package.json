@@ -1,6 +1,6 @@
 {
   "name": "localwaapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local WhatsApp API and MCP server for your own number, driven through your own Chrome. Sends need your approval.",
   "type": "module",
   "license": "MIT",

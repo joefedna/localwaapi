@@ -75,7 +75,7 @@ export async function serveMcp(version: string) {
     return { path: file, mimetype, originalName: given };
   }));
   server.registerTool('send_message', {
-    description: 'Request sending a message, a file, or a file with a caption. The user approves it unless they allowed that chat. Never repeat a pending or failed send without asking the user.',
+    description: 'Request sending a message, a file, or a file with a caption. The user approves it unless they allowed that chat or turned on automatic sending. Never repeat a pending or failed send without asking the user.',
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     inputSchema: {
       to: z.string().describe('Chat id, or phone number with country code'), text: z.string().optional(),

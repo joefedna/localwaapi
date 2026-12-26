@@ -20,6 +20,7 @@ const HELP = `localwa ${pkg.version} - local WhatsApp API and MCP server
 
   localwa allow [<to>]       Let texts to a chat id or number skip approval; no <to> lists them
   localwa disallow <to>      Require approval again
+  localwa autosend [on|off]  Send every text without asking, or ask again; no value shows the setting
   localwa webhook <url|off>  Post incoming messages to a URL
   localwa token              Print the API address and token
   localwa logs               Show the service log
@@ -103,6 +104,16 @@ async function allow(to?: string) {
   console.log('Allowed. Files still need approval.');
 }
 
+async function autosend(value?: string) {
+  if (!value) return console.log(loadConfig().autoSend === true ? 'On. Texts are sent without asking. Files still need approval.' : 'Off. Every message needs approval, except texts to chats you allowed.');
+  if (value === 'off') { updateConfig((c) => { c.autoSend = false; }); return console.log('Off. Approval is required again.'); }
+  if (value !== 'on') throw new Error('Use: localwa autosend on, or localwa autosend off');
+  if (!tty()) throw new Error('Run localwa autosend on in a terminal.');
+  if ((await ask('Let agents send text messages to anyone from your number without asking you? [y/N]: ')) !== 'y') return console.log('Nothing changed.');
+  updateConfig((c) => { c.autoSend = true; });
+  console.log('On. Files still need approval. Turn it off with: localwa autosend off');
+}
+
 async function serve() {
   const { startService } = await import('./service.js');
   process.on('unhandledRejection', (e) => console.error('Unhandled:', e instanceof Error ? e.message : e));
@@ -122,6 +133,7 @@ async function main() {
     case 'connect': return connect(values);
     case 'approve': return approve();
     case 'allow': return allow(arg);
+    case 'autosend': return autosend(arg);
     case 'mcp': return serveMcp(pkg.version);
     case 'serve': return serve();
     case 'status': {
