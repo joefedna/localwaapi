@@ -77,7 +77,7 @@ export default function Page() {
           <div className="hero-copy">
             <a href={NPM} className="pill">
               <span className="pill-dot" aria-hidden="true" />
-              v0.1.0 is on npm
+              Available on npm
             </a>
             <h1 aria-label={HEADLINE.join(' ')}>
               <Scramble lines={HEADLINE} />
